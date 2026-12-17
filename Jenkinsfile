@@ -15,9 +15,17 @@ pipeline {
             }
         }
 
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    bat 'mvn -B sonar:sonar -Dsonar.projectKey=Second-IA -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
+                }
+            }
+        }
+
         stage('Application Package') {
             steps {
-                echo 'Maven JAR and JaCoCo report generated.'
+                echo 'Second-IA JAR, tests and SonarQube analysis completed.'
             }
         }
     }
