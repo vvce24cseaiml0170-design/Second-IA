@@ -23,9 +23,26 @@ pipeline {
             }
         }
 
-        stage('Application Package') {
+        stage('Docker Build and Push') {
             steps {
-                echo 'Second-IA JAR, tests and SonarQube analysis completed.'
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhubcreds-second-ia',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_TOKEN'
+                )]) {
+                    bat '''
+                        powershell -NoProfile -NonInteractive -Command "$env:DOCKER_TOKEN | docker login --username $env:DOCKER_USER --password-stdin"
+                        if errorlevel 1 exit /b 1
+
+                        docker build -t shreyas050906/second-ia:latest .
+                        if errorlevel 1 exit /b 1
+
+                        docker push shreyas050906/second-ia:latest
+                        if errorlevel 1 exit /b 1
+
+                        docker logout
+                    '''
+                }
             }
         }
     }
